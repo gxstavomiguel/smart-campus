@@ -12,12 +12,15 @@ Chart.register(...registerables);
   templateUrl: './dashboard-component.html'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+
   temperatura = signal(0);
   umidade = signal(0);
   qualidade = signal('');
   amonia = signal('');
   fumaca = signal('');
-  co2 = signal(0);
+  outrosGases = signal('');
+  butano = signal('');
+  ratio = signal(0);
 
   sidebarOpen = signal(true);
   lastUpdate = signal('--:--:--');
@@ -37,17 +40,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  executar() {
-    fetch('http://localhost:5678/webhook/todos-dados')
-      .then(response => response.json())
-      .then(data => {
-        console.log('Dados recebidos:', data);
-      })
-      .catch(error => {
-        console.error('Erro ao buscar dados:', error);
-      });
-  }
-
   ngOnInit() {
     this.initCharts();
   }
@@ -61,10 +53,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private updateValues(d: SensorData) {
     this.temperatura.set(d.temperatura);
     this.umidade.set(d.umidade);
-    this.co2.set(d.co2);
-    this.amonia.set(String(d.amonia));
-    this.fumaca.set(d.fumaca);
     this.qualidade.set(d.qualidade);
+    this.amonia.set(d.amonia);
+    this.fumaca.set(d.fumaca);
+    this.outrosGases.set(d.outros_gases);
+    this.butano.set(d.butano);
+    this.ratio.set(d.ratio);
   }
 
   private updateTimestamp() {
@@ -86,7 +80,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     ));
 
     this.airChart = new Chart('airChart', this.createChartConfig(
-      'Qualidade do Ar',
+      'Índice Ratio (Qualidade)',
       'rgb(74, 222, 128)',
       'rgba(74, 222, 128, 0.1)'
     ));
@@ -132,10 +126,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
             position: 'top',
             labels: {
               color: '#e5e7eb',
-              font: {
-                size: 12,
-                weight: 'bold'
-              },
+              font: { size: 12, weight: 'bold' },
               padding: 15
             }
           },
@@ -146,7 +137,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
             borderColor: borderColor,
             borderWidth: 2,
             padding: 12,
-            displayColors: true,
             callbacks: {
               label: (context) => {
                 const value = context.parsed?.y ?? 0;
@@ -156,35 +146,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
           }
         },
         scales: {
-          x: {
-            grid: {
-              display: false,
-            },
-            ticks: {
-              color: '#9ca3af',
-              font: {
-                size: 10
-              },
-              maxRotation: 45,
-              minRotation: 45
-            }
-          },
-          y: {
-            grid: {
-              color: 'rgba(148, 163, 184, 0.1)',
-            },
-            ticks: {
-              color: '#9ca3af',
-              font: {
-                size: 11
-              },
-              padding: 8
-            }
-          }
-        },
-        interaction: {
-          intersect: false,
-          mode: 'index'
+          x: { ticks: { color: '#9ca3af' }, grid: { display: false } },
+          y: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(148, 163, 184, 0.1)' } }
         }
       }
     };
@@ -199,7 +162,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     this.updateChart(this.tempChart, timestamp, d.temperatura);
     this.updateChart(this.humidityChart, timestamp, d.umidade);
-    this.updateChart(this.airChart, timestamp, d.ratio || 0);
+
+    // Agora o gráfico de qualidade usa o Ratio
+    this.updateChart(this.airChart, timestamp, d.ratio);
   }
 
   private updateChart(chart: Chart | undefined, label: string, value: number) {
@@ -219,44 +184,4 @@ export class DashboardComponent implements OnInit, OnDestroy {
   toggleSidebar() {
     this.sidebarOpen.set(!this.sidebarOpen());
   }
-
-  handleExport() {
-    console.log('Exportar dados - Implementar funcionalidade');
-    alert('Função de exportação será implementada em breve!');
-  }
-
-  handleReset() {
-    console.log('Resetar gráficos');
-
-    if (this.tempChart) {
-      this.tempChart.data.labels = [];
-      this.tempChart.data.datasets[0].data = [];
-      this.tempChart.update();
-    }
-
-    if (this.humidityChart) {
-      this.humidityChart.data.labels = [];
-      this.humidityChart.data.datasets[0].data = [];
-      this.humidityChart.update();
-    }
-
-    if (this.airChart) {
-      this.airChart.data.labels = [];
-      this.airChart.data.datasets[0].data = [];
-      this.airChart.update();
-    }
-
-    alert('Gráficos resetados com sucesso!');
-  }
-
-  handleSettings() {
-    console.log('Abrir configurações - Implementar funcionalidade');
-    alert('Configurações serão implementadas em breve!');
-  }
-
-  handleAlerts() {
-    console.log('Gerenciar alertas - Implementar funcionalidade');
-    alert('Sistema de alertas será implementado em breve!');
-  }
-
 }

@@ -6,28 +6,28 @@ import { switchMap } from 'rxjs/operators';
 export interface SensorData {
   temperatura: number;
   umidade: number;
-  co2: number;
-  amonia: number | string;
-  fumaca: string;
+  ratio: number;
   qualidade: string;
-  ratio?: number;
+  amonia: string;
+  fumaca: string;
+  outros_gases: string;
+  butano: string;
 }
 
 @Injectable({ providedIn: 'root' })
 export class SensorService {
-  // private latestUrl = 'http://localhost:3000/api/sensores/latest';
-  // private historyUrl = 'http://localhost:3000/api/sensores';
   private latestUrl = 'http://localhost:5678/webhook/todos-dados';
   private historyUrl = 'http://localhost:5678/webhook/todos-dados';
 
   public latestData = signal<SensorData>({
     temperatura: 0,
     umidade: 0,
-    co2: 0,
+    ratio: 0,
+    qualidade: '',
     amonia: '',
-    fumaca: 'Não',
-    qualidade: 'Boa',
-    ratio: 0
+    fumaca: '',
+    outros_gases: '',
+    butano: ''
   });
 
   public historyData = signal<SensorData[]>([]);
