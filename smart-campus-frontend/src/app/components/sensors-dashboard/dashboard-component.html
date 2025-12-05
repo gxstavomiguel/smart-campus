@@ -1,0 +1,177 @@
+<div class="min-h-screen flex bg-linear-to-br from-slate-900 via-purple-900 to-slate-900">
+
+  <aside
+    class="w-64 bg-slate-950/50 backdrop-blur-xl border-r border-purple-500/20 flex flex-col transition-all duration-300"
+    [ngClass]="{'ml-0': sidebarOpen(), '-ml-64': !sidebarOpen()}">
+
+    <div class="p-6 border-b border-purple-500/20">
+      <h2 class="text-xl font-bold text-white flex items-center gap-2">
+        <span class="text-purple-400">⚙️</span>
+        Controles
+      </h2>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-2">
+      <button (click)="handleExport()"
+        class="w-full px-4 py-3 rounded-lg bg-linear-to-br from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-medium transition-all duration-200 hover:scale-105 shadow-lg shadow-purple-500/25">
+        📊 Exportar Dados
+      </button>
+
+      <button (click)="handleReset()"
+        class="w-full px-4 py-3 rounded-lg bg-linear-to-br from-red-600 to-pink-600 hover:from-red-500 hover:to-pink-500 text-white font-medium transition-all duration-200 hover:scale-105 shadow-lg shadow-red-500/25">
+        🔄 Reset Gráficos
+      </button>
+
+      <button (click)="handleSettings()"
+        class="w-full px-4 py-3 rounded-lg bg-linear-to-br from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-medium transition-all duration-200 hover:scale-105 shadow-lg shadow-emerald-500/25">
+        ⚙️ Configurações
+      </button>
+
+      <button (click)="handleAlerts()"
+        class="w-full px-4 py-3 rounded-lg bg-linear-to-br from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-medium transition-all duration-200 hover:scale-105 shadow-lg shadow-amber-500/25">
+        🔔 Alertas
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-purple-500/20">
+      <div class="text-xs text-gray-400 text-center">
+        Última atualização<br>
+        <span class="text-purple-400 font-mono">{{ lastUpdate() }}</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col">
+
+    <button (click)="toggleSidebar()"
+      class="fixed top-4 left-4 z-50 p-3 rounded-lg bg-purple-600 hover:bg-purple-500 text-white shadow-lg shadow-purple-500/50 transition-all duration-200 hover:scale-110">
+      <span [ngClass]="{'rotate-180': sidebarOpen()}" class="inline-block transition-transform duration-300">☰</span>
+    </button>
+
+    <header class="backdrop-blur-xl bg-slate-950/30 border-b border-purple-500/20 sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex items-center justify-between">
+          <div class="ml-16">
+            <h1
+              class="text-3xl sm:text-4xl font-bold bg-linear-to-br from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">
+              Central de Monitoramento
+            </h1>
+            <p class="text-gray-400 text-sm mt-1 flex items-center gap-2">
+              <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+              Sistema DHT11 & MQ135 em Tempo Real
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+
+          <div
+            class="group relative overflow-hidden rounded-2xl bg-linear-to-br from-red-500/10 to-orange-500/10 backdrop-blur-xl border border-red-500/20 p-5 hover:scale-105 transition-all duration-300 hover:shadow-2xl hover:shadow-red-500/25">
+            <div
+              class="absolute inset-0 bg-linear-to-br from-red-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            </div>
+            <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">🌡️ Temperatura</h2>
+            <p class="text-3xl font-bold text-red-400">{{ temperatura() }}<span class="text-xl">°C</span></p>
+          </div>
+
+          <div
+            class="group relative overflow-hidden rounded-2xl bg-linear-to-br from-blue-500/10 to-cyan-500/10 backdrop-blur-xl border border-blue-500/20 p-5 hover:scale-105 transition-all duration-300 hover:shadow-2xl hover:shadow-blue-500/25">
+            <div
+              class="absolute inset-0 bg-linear-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            </div>
+            <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">💧 Umidade</h2>
+            <p class="text-3xl font-bold text-blue-400">{{ umidade() }}<span class="text-xl">%</span></p>
+          </div>
+
+          <div
+            class="group relative overflow-hidden rounded-2xl bg-linear-to-br from-green-500/10 to-emerald-500/10 backdrop-blur-xl border border-green-500/20 p-5 hover:scale-105 transition-all duration-300 hover:shadow-2xl hover:shadow-green-500/25">
+            <div
+              class="absolute inset-0 bg-linear-to-br from-green-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            </div>
+            <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">🌿 CO₂</h2>
+            <p class="text-3xl font-bold text-green-400">{{ co2() }}<span class="text-lg ml-1">ppm</span></p>
+          </div>
+
+          <div
+            class="group relative overflow-hidden rounded-2xl bg-linear-to-br from-purple-500/10 to-pink-500/10 backdrop-blur-xl border border-purple-500/20 p-5 hover:scale-105 transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/25">
+            <div
+              class="absolute inset-0 bg-linear-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            </div>
+            <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">⚗️ Amônia</h2>
+            <p class="text-3xl font-bold text-purple-400">{{ amonia() }}<span class="text-lg ml-1">ppm</span></p>
+          </div>
+
+          <div
+            class="group relative overflow-hidden rounded-2xl bg-linear-to-br from-yellow-500/10 to-amber-500/10 backdrop-blur-xl border border-yellow-500/20 p-5 hover:scale-105 transition-all duration-300 hover:shadow-2xl hover:shadow-yellow-500/25">
+            <div
+              class="absolute inset-0 bg-linear-to-br from-yellow-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            </div>
+            <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">🌬️ Qualidade</h2>
+            <p class="text-2xl font-bold" [ngClass]="{
+                 'text-green-400': qualidade() === 'Boa',
+                 'text-yellow-400': qualidade() === 'Média',
+                 'text-red-400': qualidade() === 'Ruim'
+               }">
+              {{ qualidade() }}
+            </p>
+          </div>
+
+          <div
+            class="group relative overflow-hidden rounded-2xl bg-linear-to-br from-orange-500/10 to-red-500/10 backdrop-blur-xl border border-orange-500/20 p-5 hover:scale-105 transition-all duration-300 hover:shadow-2xl hover:shadow-orange-500/25">
+            <div
+              class="absolute inset-0 bg-linear-to-br from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            </div>
+            <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">💨 Fumaça</h2>
+            <p class="text-2xl font-bold" [ngClass]="{
+                 'text-gray-400': fumaca() === 'Não',
+                 'text-orange-400': fumaca() === 'Sim'
+               }">
+              {{ fumaca() }}
+            </p>
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div
+            class="rounded-2xl bg-slate-950/50 backdrop-blur-xl border border-purple-500/20 p-6 hover:border-purple-500/40 transition-all duration-300">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+              <span class="text-red-400">📈</span>
+              Histórico de Temperatura
+            </h3>
+            <div class="h-64">
+              <canvas id="tempChart"></canvas>
+            </div>
+          </div>
+          <div
+            class="rounded-2xl bg-slate-950/50 backdrop-blur-xl border border-purple-500/20 p-6 hover:border-purple-500/40 transition-all duration-300">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+              <span class="text-blue-400">📊</span>
+              Histórico de Umidade
+            </h3>
+            <div class="h-64">
+              <canvas id="humidityChart"></canvas>
+            </div>
+          </div>
+          <div
+            class="rounded-2xl bg-slate-950/50 backdrop-blur-xl border border-purple-500/20 p-6 hover:border-purple-500/40 transition-all duration-300">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+              <span class="text-green-400">📉</span>
+              Qualidade do Ar
+            </h3>
+            <div class="h-64">
+              <canvas id="airChart"></canvas>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+
+
+<button class="bg-red-700" (click)="executar()">Chamada API</button>

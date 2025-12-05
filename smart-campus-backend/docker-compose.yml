@@ -1,0 +1,81 @@
+services:
+  mqtt-broker:
+    image: eclipse-mosquitto:2.0
+    container_name: mqtt-broker
+    restart: always
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitsto/log
+
+  postgres:
+    image: postgres:14
+    container_name: postgres-smartcampus
+    restart: always
+    environment:
+      POSTGRES_USER: smart
+      POSTGRES_PASSWORD: smart
+      POSTGRES_DB: smartcampus
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./postgres/data:/var/lib/postgresql/data
+
+  node-server:
+    image: node:20-alpine
+    container_name: node-server
+    working_dir: /app
+    volumes:
+      - ./server:/app
+    command: [ "node", "server.js" ]
+    depends_on:
+      - mqtt-broker
+      - postgres
+    environment:
+      DB_HOST: postgres
+      DB_USER: smart
+      DB_PASSWORD: smart
+      DB_NAME: smartcampus
+      DB_PORT: 5432
+      MQTT_HOST: mqtt-broker
+      MQTT_PORT: 1883
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n-automations
+    restart: always
+    ports:
+      - "5679:5678"
+    environment:
+      - N8N_SECURE_COOKIE=false
+      - N8N_CORS_ALLOW_ORIGIN=*
+      - N8N_CORS_ALLOW_METHODS=GET,POST,OPTIONS
+      - N8N_CORS_ALLOW_HEADERS=*
+      - N8N_HOST=0.0.0.0
+      - N8N_PORT=5679
+      - WEBHOOK_URL=http://localhost:5678
+      - TZ=America/Sao_Paulo
+      - DB_TYPE=sqlite
+      - DB_SQLITE_FILE=/home/node/.n8n/database.sqlite
+      - N8N_BASIC_AUTH_ACTIVE=false
+      - N8N_USER_MANAGEMENT_DISABLED=true
+    volumes:
+      - ./n8n/data:/home/node/.n8n
+    depends_on:
+      - postgres
+
+  adminer:
+    image: adminer
+    container_name: adminer
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+
+networks:
+  default:
+    driver: bridge
