@@ -48,7 +48,7 @@ services:
     container_name: n8n-automations
     restart: always
     ports:
-      - "5678:5679"
+      - "5678:5678"
     environment:
       - N8N_SECURE_COOKIE=false
       - N8N_CORS_ALLOW_ORIGIN=*

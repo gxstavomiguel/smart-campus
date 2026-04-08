@@ -37,14 +37,14 @@ export class SensorService {
     this.loadHistory();
   }
 
-  private startPollingLatest() {
-    interval(1000)
-      .pipe(switchMap(() => this.http.get<SensorData>(this.latestUrl)))
-      .subscribe({
-        next: (data) => this.latestData.set(data),
-        error: (err) => console.error('Erro ao buscar dados mais recentes:', err)
-      });
-  }
+private startPollingLatest() {
+  interval(1000)
+    .pipe(switchMap(() => this.http.get<SensorData[]>(this.latestUrl)))
+    .subscribe({
+      next: (data) => this.latestData.set(data[0]),
+      error: (err) => console.error('Erro ao buscar dados mais recentes:', err)
+    });
+}
 
   private loadHistory() {
     this.http.get<SensorData[]>(this.historyUrl).subscribe({

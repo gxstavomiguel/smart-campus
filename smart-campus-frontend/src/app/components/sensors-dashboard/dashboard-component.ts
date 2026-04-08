@@ -28,15 +28,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
   tempChart?: Chart;
   humidityChart?: Chart;
   airChart?: Chart;
-
-  private readonly MAX_DATA_POINTS = 20;
+  lastChartUpdate = 0;
+  private readonly MAX_DATA_POINTS = 10;
 
   constructor(private sensorService: SensorService) {
     effect(() => {
       const d: SensorData = this.sensorService.latestData();
       this.updateValues(d);
-      this.updateCharts(d);
       this.updateTimestamp();
+
+      const now = Date.now();
+      if(now - this.lastChartUpdate > 5000) {
+        this.updateCharts(d);
+        this.lastChartUpdate = now;
+      }
     });
   }
 
@@ -70,7 +75,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.tempChart = new Chart('tempChart', this.createChartConfig(
       'Temperatura (°C)',
       'rgb(248, 113, 113)',
-      'rgba(248, 113, 113, 0.1)'
+      'rgba(248, 113, 113, 0.1)',
+      0 , 60
     ));
 
     this.humidityChart = new Chart('humidityChart', this.createChartConfig(
@@ -82,14 +88,17 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.airChart = new Chart('airChart', this.createChartConfig(
       'Índice Ratio (Qualidade)',
       'rgb(74, 222, 128)',
-      'rgba(74, 222, 128, 0.1)'
+      'rgba(74, 222, 128, 0.1)',
+      0 , 3
     ));
   }
 
   private createChartConfig(
     label: string,
     borderColor: string,
-    backgroundColor: string
+    backgroundColor: string,
+    yMin = 0,
+    yMax = 100
   ): ChartConfiguration {
     return {
       type: 'line',
@@ -146,8 +155,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
           }
         },
         scales: {
-          x: { ticks: { color: '#9ca3af' }, grid: { display: false } },
-          y: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(148, 163, 184, 0.1)' } }
+          x: { ticks: { color: '#9ca3af', maxTicksLimit: 6 }, grid: { display: false } },
+          y: { min: yMin, max: yMax, ticks: { color: '#9ca3af' }, grid: { color: 'rgba(148, 163, 184, 0.1)' } }
         }
       }
     };
