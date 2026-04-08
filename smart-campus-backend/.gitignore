@@ -1,0 +1,9 @@
+# Ignorar dados e configs do PostgreSQL
+postgres/data/
+postgres/data
+
+# ignorar arquivos temporários
+*.log
+*.tmp
+/build/
+.env
