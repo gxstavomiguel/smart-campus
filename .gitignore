@@ -1,0 +1,31 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# Logs
+*.log
+
+# Angular
+dist/
+.out/
+out-tsc/
+
+# Environment
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Backend
+smart-campus-backend/node-server/node_modules/
+
+# n8n
+smart-campus-backend/n8n/data/
+
+# Mosquitto logs
+smart-campus-backend/mosquitto/log/
